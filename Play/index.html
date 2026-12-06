@@ -36,11 +36,21 @@ canvas{display:block;width:100%;height:100%;touch-action:none;outline:0}
 #motion-look:focus-visible{outline:2px solid #fff5df;outline-offset:2px}
 #motion-note{position:absolute;left:0;top:100%;width:max-content;max-width:74vw;margin:6px 0 0;padding:8px 12px;border-radius:10px;background:#192e30;color:#fff5df;font:14px system-ui,sans-serif}
 #web-actions [hidden],#place[hidden] ~ *{display:none}#load{z-index:2}
-@media(max-width:370px){#web-actions{flex-direction:column}}
+#show-controls{width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(22,40,44,.84);color:#fff5df;font:600 22px system-ui,sans-serif;pointer-events:auto}
+#controls{width:min(340px,calc(100% - 32px));max-height:calc(100% - 32px);margin:auto;padding:20px;border:1px solid #627070;border-radius:20px;background:#192e30;color:#fff5df;font:16px system-ui,sans-serif;box-shadow:0 12px 44px #091a1c80}
+#controls::backdrop{background:#0b1719ad}
+#controls h1{margin:0 0 12px;font-size:22px}
+#controls dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0 0 18px}
+#controls dt{font-weight:650}#controls dd{margin:0;color:#e0dfd4}
+#controls button{width:100%;min-height:44px;border:0;border-radius:12px;background:#edc78a;color:#192e30;font:650 16px system-ui,sans-serif}
+#show-controls,#controls button{cursor:pointer;touch-action:manipulation}
+#show-controls:focus-visible,#controls button:focus-visible{outline:2px solid #fff5df;outline-offset:3px}
+@media(max-height:330px){#controls{padding:14px}#controls h1{margin-bottom:8px}#controls dl{gap:3px 14px;margin-bottom:10px}}
+@media(max-width:400px){#web-actions{display:grid;grid-template-columns:repeat(2,44px)}#place{grid-column:span 2;width:max-content}}
 </style>
 </head>
 <body>
-<canvas id="unity-canvas" tabindex="0" aria-label="Tap the floor to walk down the aisle. Turn your phone or drag to look. Tap the footsteps to walk up to the table. Flick a dreidel. Guide the shamash flame to a wick. Press a pastry to squeeze it. Drag to lift it and let go to drop it."></canvas>
+<canvas id="unity-canvas" tabindex="0" aria-label="Tap the floor to walk down the aisle. Turn your phone or drag to look. Tap the footsteps to walk up to the table. Flick a dreidel. Guide the shamash flame to a wick. Hold a sufganiyah to squeeze out jelly. Drag to lift it and let go to drop it."></canvas>
 <div id="web-actions">
   <a id="place" href="../ar.html" aria-label="Place in your room" hidden><img src="../ar-cube.png" alt=""></a>
   <button id="motion-look" type="button" aria-label="Motion look" aria-pressed="false" hidden>
@@ -49,21 +59,47 @@ canvas{display:block;width:100%;height:100%;touch-action:none;outline:0}
       <path d="M5.7 5.7a11.8 11.8 0 0 0-2.5 8.7M22.3 22.3a11.8 11.8 0 0 0 2.5-8.7"/>
     </svg>
   </button>
+  <button id="show-controls" type="button" aria-label="Show controls" aria-haspopup="dialog" hidden>?</button>
   <p id="motion-note" role="status" hidden></p>
 </div>
+<dialog id="controls" aria-labelledby="controls-title">
+  <h1 id="controls-title">Controls</h1>
+  <dl>
+    <dt>Walk</dt><dd>Tap the floor</dd>
+    <dt>Look</dt><dd>Turn phone or drag</dd>
+    <dt>Spin</dt><dd>Flick the dreidel</dd>
+    <dt>Light</dt><dd>Drag shamash to wick</dd>
+    <dt>Squeeze</dt><dd>Hold a sufganiyah</dd>
+  </dl>
+  <form method="dialog"><button autofocus>Play</button></form>
+</dialog>
 <script src="motion-look.js"></script>
 <script src="../quicklook.js"></script>
 <script src="../placement.js"></script>
 <div id="load" role="status"><progress max="1" aria-label="Loading the Unity room"></progress></div>
-<script src="Build/7fcca7c5eef8ce22f2331794a377c10d.loader.js"></script>
+<script src="Build/f4aa43ed6a35fd2604bae56a10d0d424.loader.js"></script>
 <script>
 const canvas=document.getElementById('unity-canvas'), load=document.getElementById('load');
+const controls=document.getElementById('controls'), showControls=document.getElementById('show-controls');
+const controlsSeenKey='room110-controls-seen';
+showControls.addEventListener('click',()=>controls.showModal());
+controls.addEventListener('close',()=>{
+  try { localStorage.setItem(controlsSeenKey,'yes'); } catch {}
+  canvas.focus({preventScroll:true});
+});
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 createUnityInstance(canvas,{
-  dataUrl:'Build/85815ae241f5a7009a84c12f18e44486.data.unityweb',frameworkUrl:'Build/07513f2ff12923c4505b013127c903ec.framework.js.unityweb',codeUrl:'Build/dd028e5e11d73d41126e2193f883a126.wasm.unityweb',
+  dataUrl:'Build/3758ca9930114639b58a9c4dd9a6525a.data.unityweb',frameworkUrl:'Build/c091f89c176ff98e5709f4365b4af888.framework.js.unityweb',codeUrl:'Build/0554d3ce24e2cb5123b05e123bac9837.wasm.unityweb',
   streamingAssetsUrl:'StreamingAssets',companyName:"Spatial Reality Lab",productName:"Happy Hanukkah from the Spatial Reality Lab",
-  productVersion:"1.12",devicePixelRatio:Math.min(window.devicePixelRatio||1,1.5)
-},p=>{load.querySelector('progress').value=p}).then(()=>{load.hidden=true;canvas.focus({preventScroll:true})}).catch(error=>{
+  productVersion:"1.13",devicePixelRatio:Math.min(window.devicePixelRatio||1,1.5)
+},p=>{load.querySelector('progress').value=p}).then(()=>{
+  let seen=false;
+  try { seen=localStorage.getItem(controlsSeenKey)==='yes'; } catch {}
+  load.hidden=true;
+  showControls.hidden=false;
+  if (seen) canvas.focus({preventScroll:true});
+  else controls.showModal();
+}).catch(error=>{
   load.querySelector('progress').remove();const info=document.createElement('p');
   info.textContent='The 3D room could not start. Open this page in a browser with WebGL 2 enabled, then reload.';
   load.append(info);console.error(error);
