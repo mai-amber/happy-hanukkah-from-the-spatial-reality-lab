@@ -40,7 +40,7 @@
     quicklook.hidden = location.protocol !== "file:";
     setControls();
     status.textContent = "Loading…";
-    model.alt = (setting.value === "table" ? "The freestanding lab holiday table, with " : "An estimated Room 110 interior, with ") + night + (night === 1 ? " blue candle" : " blue candles") + " and the raised shamash on the holiday table";
+    model.alt = (setting.value === "table" ? "The lab holiday table and logo sign, with " : "An estimated Room 110 interior, with ") + night + (night === 1 ? " blue candle" : " blue candles") + " and the raised shamash on the holiday table";
     model.setAttribute("ios-src", source + ".usdz");
     model.src = source + ".glb";
   }
