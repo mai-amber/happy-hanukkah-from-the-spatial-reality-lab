@@ -96,8 +96,9 @@ canvas{display:block;width:100%;height:100%;touch-action:none;outline:0}
 <script src="motion-look.js"></script>
 <script src="../quicklook.js"></script>
 <script src="../placement.js"></script>
+<script src="analytics.js" defer></script>
 <div id="load" role="status"><progress max="1" aria-label="Loading the Unity room"></progress></div>
-<script src="Build/34a594a5b99a10bf4885657c70486ee7.loader.js"></script>
+<script src="Build/75dc7c4b302e91324a943b4a9a3d839a.loader.js"></script>
 <script>
 const canvas=document.getElementById('unity-canvas'), load=document.getElementById('load');
 const controls=document.getElementById('controls'), showControls=document.getElementById('show-controls');
@@ -106,19 +107,22 @@ showControls.addEventListener('click',()=>controls.showModal());
 controls.addEventListener('close',()=>{
   try { localStorage.setItem(controlsSeenKey,'yes'); } catch {}
   canvas.focus({preventScroll:true});
+  if (load.hidden) window.room110Analytics?.("play_started");
 });
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 createUnityInstance(canvas,{
-  dataUrl:'Build/f508ccca0c55e87f7de8ccc973db0ce2.data.unityweb',frameworkUrl:'Build/c091f89c176ff98e5709f4365b4af888.framework.js.unityweb',codeUrl:'Build/d1b2459d70e7df70f346fbf0330ac7ac.wasm.unityweb',
+  dataUrl:'Build/ebf098193ea5a1e94b0722ec06a4e7b1.data.unityweb',frameworkUrl:'Build/bc549add1fcab43620166d1a3f7ea508.framework.js.unityweb',codeUrl:'Build/02dfddeef183c520e7d759f15846123a.wasm.unityweb',
   streamingAssetsUrl:'StreamingAssets',companyName:"Spatial Reality Lab",productName:"Happy Hanukkah from the Spatial Reality Lab",
-  productVersion:"1.21",devicePixelRatio:Math.min(window.devicePixelRatio||1,1.5)
+  productVersion:"1.22",devicePixelRatio:Math.min(window.devicePixelRatio||1,1.5)
 },p=>{load.querySelector('progress').value=p}).then(()=>{
   let seen=false;
   try { seen=localStorage.getItem(controlsSeenKey)==='yes'; } catch {}
   load.hidden=true;
   showControls.hidden=false;
+  window.room110Analytics?.("room_loaded");
   if (seen) canvas.focus({preventScroll:true});
   else controls.showModal();
+  if (seen) window.room110Analytics?.("play_started");
 }).catch(error=>{
   load.querySelector('progress').remove();const info=document.createElement('p');
   info.textContent='The 3D room could not start. Open this page in a browser with WebGL 2 enabled, then reload.';
